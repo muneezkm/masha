@@ -111,5 +111,5 @@ export const initialBucketList: BucketListItem[] = [
 export const initialPlaylist: Song[] = [
     { id: 1, title: "Bohemian Rhapsody", artist: "Queen" },
     { id: 2, title: "Mr. Brightside", artist: "The Killers" },
-    { id: 3, "title": "Don't Stop Me Now", artist: "Queen" },
+    { id: 3, title: "Don't Stop Me Now", artist: "Queen" },
 ];
