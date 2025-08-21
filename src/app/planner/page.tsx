@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useToast } from '@/hooks/use-toast';
 import type { Profile } from '@/lib/types';
