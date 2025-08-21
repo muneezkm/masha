@@ -1,0 +1,133 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import type { Profile } from '@/lib/types';
+import { generateAboutMe } from '@/ai/flows/profile-generator';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { Wand2, Loader2 } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+const profileFormSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  age: z.coerce.number().min(1, 'Age is required'),
+  address: z.string().min(1, 'Address is required'),
+  contactInformation: z.string().email('Invalid email address'),
+  socialMediaLinks: z.string().url('Please enter a valid URL').or(z.literal('')),
+  interests: z.string().min(1, 'Interests are required. Please provide a comma-separated list.'),
+  aboutMe: z.string().min(1, 'About Me is required'),
+  availability: z.record(z.boolean()).default({}),
+});
+
+type ProfileFormValues = z.infer<typeof profileFormSchema>;
+
+interface ProfileFormProps {
+  profile: Profile;
+  onSave: (data: Profile) => void;
+}
+
+const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+export function ProfileForm({ profile, onSave }: ProfileFormProps) {
+  const { toast } = useToast();
+  const [isGenerating, setGenerating] = useState(false);
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      ...profile,
+      availability: profile.availability || daysOfWeek.reduce((acc, day) => ({ ...acc, [day]: false }), {})
+    },
+  });
+  
+  const handleGenerateAboutMe = async () => {
+    setGenerating(true);
+    const formData = form.getValues();
+    try {
+      const result = await generateAboutMe({
+        name: formData.name,
+        age: formData.age,
+        address: formData.address,
+        contactInformation: formData.contactInformation,
+        socialMediaLinks: formData.socialMediaLinks || '',
+        interests: formData.interests,
+        additionalInformation: '',
+      });
+      if (result.aboutMe) {
+        form.setValue('aboutMe', result.aboutMe);
+        toast({ title: "Success", description: "Generated 'About Me' text." });
+      } else {
+        throw new Error("AI did not return a blurb.");
+      }
+    } catch (error) {
+      toast({ variant: 'destructive', title: "Error", description: "Could not generate text. Please try again." });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const onSubmit = (data: ProfileFormValues) => {
+    onSave({ ...profile, ...data });
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <Card>
+          <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+              <FormField control={form.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            </div>
+             <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>About & Interests</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <FormField control={form.control} name="interests" render={({ field }) => ( <FormItem><FormLabel>Interests</FormLabel><FormControl><Input {...field} placeholder="e.g. Hiking, photography, coding" /></FormControl><FormDescription>Provide a comma-separated list of your interests.</FormDescription><FormMessage /></FormItem> )} />
+            <FormField control={form.control} name="aboutMe" render={({ field }) => ( <FormItem>
+              <div className="flex justify-between items-center"><FormLabel>About Me</FormLabel>
+                <Button type="button" variant="ghost" size="sm" onClick={handleGenerateAboutMe} disabled={isGenerating}>
+                  {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />} Generate with AI
+                </Button>
+              </div>
+              <FormControl><Textarea rows={5} {...field} /></FormControl><FormMessage /></FormItem> )}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Online Presence & Availability</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <FormField control={form.control} name="socialMediaLinks" render={({ field }) => ( <FormItem><FormLabel>Social Media</FormLabel><FormControl><Input {...field} placeholder="https://twitter.com/username" /></FormControl><FormMessage /></FormItem> )} />
+            <FormField control={form.control} name="availability" render={() => ( <FormItem>
+              <div className="mb-4"><FormLabel>Weekly Availability</FormLabel><FormDescription>Select the days you are generally free.</FormDescription></div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
+                {daysOfWeek.map((day) => (<FormField key={day} control={form.control} name={`availability.${day}`} render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4 justify-center">
+                    <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                    <div className="space-y-1 leading-none"><FormLabel className="font-normal cursor-pointer">{day}</FormLabel></div>
+                  </FormItem> )}
+                /> ))}
+              </div>
+              <FormMessage />
+            </FormItem>)} />
+          </CardContent>
+        </Card>
+
+        <Button type="submit" size="lg">Save Changes</Button>
+      </form>
+    </Form>
+  );
+}
