@@ -77,8 +77,8 @@ export default function PlannerPage() {
                   {daysOfWeek.map(day => <div key={day} className="p-2 font-semibold bg-card text-center">{day.substring(0,3)}</div>)}
                   {/* Rows */}
                   {profiles.map(profile => (
-                    <>
-                      <div key={profile.id} className="p-2 font-semibold bg-card flex items-center">{profile.name}</div>
+                    <React.Fragment key={profile.id}>
+                      <div className="p-2 font-semibold bg-card flex items-center">{profile.name}</div>
                       {daysOfWeek.map(day => (
                         <div key={`${profile.id}-${day}`} className="p-2 bg-card flex items-center justify-center">
                           {profile.availability?.[day] ? 
@@ -86,7 +86,7 @@ export default function PlannerPage() {
                             <XCircle className="h-5 w-5 text-muted-foreground/50" />}
                         </div>
                       ))}
-                    </>
+                    </React.Fragment>
                   ))}
                 </div>
               </div>
