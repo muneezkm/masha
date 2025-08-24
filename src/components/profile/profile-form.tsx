@@ -23,7 +23,7 @@ const profileFormSchema = z.object({
   socialMediaLinks: z.string().url('Please enter a valid URL').or(z.literal('')),
   interests: z.string().min(1, 'Interests are required. Please provide a comma-separated list.'),
   aboutMe: z.string().min(1, 'About Me is required'),
-  availability: z.record(z.boolean()).default({}),
+  availability: z.record(z.boolean()).optional().default({}),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
