@@ -7,7 +7,7 @@ import { initialProfiles } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Flame } from 'lucide-react';
+import { MashaLogo } from '@/components/logo';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,7 +27,7 @@ export default function LoginPage() {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <Flame className="w-12 h-12 text-primary animate-pulse" />
+          <MashaLogo className="w-24 h-12 text-primary animate-pulse" />
           <h1 className="text-2xl font-headline text-primary">Loading Masha...</h1>
         </div>
       </div>
@@ -39,8 +39,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-lg mx-auto shadow-xl">
         <CardHeader className="text-center">
           <div className="flex justify-center items-center gap-2 mb-4">
-            <Flame className="w-10 h-10 text-primary" />
-            <h1 className="font-headline text-5xl font-bold text-primary">Masha</h1>
+            <MashaLogo className="w-24 h-12" />
           </div>
           <CardTitle className="font-headline text-3xl">Welcome Back!</CardTitle>
           <CardDescription>Who is logging in today?</CardDescription>

@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { MainSidebar } from './sidebar';
 import { Header } from './header';
+import { MashaLogo } from '../logo';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -26,7 +27,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-2xl font-headline text-primary">Loading Masha...</h1>
+          <MashaLogo className="w-24 h-12 mx-auto animate-pulse" />
+          <h1 className="text-2xl font-headline text-primary mt-4">Loading Masha...</h1>
         </div>
       </div>
     );

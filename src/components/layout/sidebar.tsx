@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Home, List, Calendar, Music, Gamepad2, Lock, Flame } from 'lucide-react';
+import { Home, List, Calendar, Music, Gamepad2, Lock } from 'lucide-react';
+import { MashaLogo } from '../logo';
 
 const menuItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -20,9 +21,8 @@ export function MainSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href="/" className="flex items-center gap-2">
-            <Flame className="w-8 h-8 text-primary" />
-            <h1 className="font-headline text-2xl font-bold text-primary">Masha</h1>
+        <Link href="/" className="flex items-center justify-center py-2">
+            <MashaLogo className="w-24 h-12" />
         </Link>
       </SidebarHeader>
       <SidebarContent>
