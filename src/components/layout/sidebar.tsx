@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Home, List, Calendar, Music, Gamepad2, Lock } from 'lucide-react';
+import { Home, List, Calendar, Music, Gamepad2, Lock, Camera } from 'lucide-react';
 import { MashaLogo } from '../logo';
 
 const menuItems = [
@@ -13,6 +13,7 @@ const menuItems = [
   { href: '/playlist', label: 'Playlist', icon: Music },
   { href: '/challenges', label: 'Challenges', icon: Gamepad2 },
   { href: '/confessions', label: 'Confessions', icon: Lock },
+  { href: '/memories', label: 'Memories', icon: Camera },
 ];
 
 export function MainSidebar() {

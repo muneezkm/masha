@@ -1,5 +1,5 @@
 
-import type { Profile, BucketListItem, Song } from './types';
+import type { Profile, BucketListItem, Song, Memory } from './types';
 
 export const initialProfiles: Profile[] = [
   {
@@ -113,3 +113,5 @@ export const initialPlaylist: Song[] = [
     { id: 2, title: "Mr. Brightside", artist: "The Killers" },
     { id: 3, title: "Don't Stop Me Now", artist: "Queen" },
 ];
+
+export const initialMemories: Memory[] = [];

@@ -29,3 +29,10 @@ export interface Confession {
   text: string;
   timestamp: string;
 }
+
+export interface Memory {
+  id: number;
+  imageUrl: string;
+  caption: string;
+  timestamp: string;
+}
