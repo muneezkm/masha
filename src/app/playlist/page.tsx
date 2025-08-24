@@ -42,7 +42,7 @@ export default function PlaylistPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Music className="h-6 w-6" />
-              ARABIC playlist
+              ARABIC PLAYLIST
             </CardTitle>
             <CardDescription>
               Another playlist for when the mood is right.
