@@ -19,7 +19,7 @@ export default function PlaylistPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Music className="h-6 w-6" />
-              Vibe Zone
+              HINDI PLAYLIST
             </CardTitle>
             <CardDescription>
               Listen to the group's favorite tracks directly from Spotify.
@@ -42,7 +42,7 @@ export default function PlaylistPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Music className="h-6 w-6" />
-              Chill Beats
+              ARABIC playlist
             </CardTitle>
             <CardDescription>
               Another playlist for when the mood is right.
