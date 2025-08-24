@@ -163,7 +163,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
     if (completedCrop && imgRef.current) {
         const croppedImageUrl = await getCroppedImg(imgRef.current, completedCrop, 'newAvatar.jpeg');
         setAvatarPreview(croppedImageUrl);
-        form.setValue('avatar', croppedImageUrl);
+        form.setValue('avatar', croppedImageUrl, { shouldDirty: true });
         setCropDialogOpen(false);
     }
   }
@@ -313,7 +313,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
             </CardContent>
         </Card>
 
-        <Button type="submit" size="lg">Save Changes</Button>
+        <Button type="submit" size="lg" disabled={!form.formState.isDirty}>Save Changes</Button>
       </form>
     </Form>
     </>
