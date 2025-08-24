@@ -1,12 +1,11 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Music } from 'lucide-react';
 
 export default function PlaylistPage() {
-  // Replace this with the user's Spotify playlist URI
-  const spotifyPlaylistUri = "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M";
+  // The user's Spotify playlist URI
+  const spotifyPlaylistUri = "https://open.spotify.com/embed/playlist/21nGn5qnyAGiCtM3CEeI9Y";
 
   return (
     <div>
