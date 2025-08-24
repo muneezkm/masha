@@ -96,7 +96,12 @@ export default function ProfilePage() {
                 )}
               </div>
               <div className="flex items-center gap-3"><Home className="w-5 h-5 text-primary"/><span>{profile.address}</span></div>
-              {profile.socialMediaLinks && <div className="flex items-center gap-3"><LinkIcon className="w-5 h-5 text-primary"/><a href={profile.socialMediaLinks} target="_blank" rel="noopener noreferrer" className="hover:underline truncate">{profile.socialMediaLinks}</a></div>}
+              {profile.socialMediaLinks && (
+                <div className="flex items-center gap-3">
+                  <LinkIcon className="w-5 h-5 text-primary"/>
+                  <a href={profile.socialMediaLinks} target="_blank" rel="noopener noreferrer" className="hover:underline truncate">{profile.socialMediaLinks}</a>
+                </div>
+              )}
             </CardContent>
           </Card>
            <Card>
