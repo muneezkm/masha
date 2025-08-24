@@ -27,8 +27,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <MashaLogo className="w-24 h-12 mx-auto animate-pulse" />
-          <h1 className="text-2xl font-headline text-primary mt-4">Loading Masha...</h1>
+          <MashaLogo className="w-24 h-24 mx-auto animate-pulse" />
+          <h1 className="text-2xl font-headline text-primary mt-4">Loading...</h1>
         </div>
       </div>
     );

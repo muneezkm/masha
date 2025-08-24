@@ -6,7 +6,7 @@ import { AuthProvider } from '@/components/auth-provider';
 import AppLayout from '@/components/layout/app-layout';
 
 export const metadata: Metadata = {
-  title: 'Masha',
+  title: 'MASHA',
   description: 'A special place for our group of 8.',
 };
 

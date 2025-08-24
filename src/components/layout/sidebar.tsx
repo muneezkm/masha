@@ -22,8 +22,9 @@ export function MainSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href="/" className="flex items-center justify-center py-2">
-            <MashaLogo className="w-24 h-12" />
+        <Link href="/" className="flex flex-col items-center justify-center py-2">
+            <MashaLogo className="w-20 h-20" />
+            <span className="font-headline text-lg">MASHA</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

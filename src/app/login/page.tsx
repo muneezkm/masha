@@ -27,8 +27,8 @@ export default function LoginPage() {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <MashaLogo className="w-24 h-12 text-primary animate-pulse" />
-          <h1 className="text-2xl font-headline text-primary">Loading Masha...</h1>
+          <MashaLogo className="w-24 h-24 text-primary animate-pulse" />
+          <h1 className="text-2xl font-headline text-primary">Loading...</h1>
         </div>
       </div>
     );
@@ -39,7 +39,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-lg mx-auto shadow-xl">
         <CardHeader className="text-center">
           <div className="flex justify-center items-center gap-2 mb-4">
-            <MashaLogo className="w-24 h-12" />
+            <MashaLogo className="w-24 h-24" />
           </div>
           <CardTitle className="font-headline text-3xl">Welcome Back!</CardTitle>
           <CardDescription>Who is logging in today?</CardDescription>
