@@ -7,23 +7,24 @@ import type { Memory } from '@/lib/types';
 import { initialMemories } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, Trash2, CalendarIcon, Film, Image as ImageIcon } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { PlusCircle, Trash2, CalendarIcon, Film, Image as ImageIcon, Edit } from 'lucide-react';
+import { format, parseISO, set } from 'date-fns';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
 
-type NewMemoryState = {
-  mediaUrl: string;
-  mediaType: 'image' | 'video' | null;
-  caption: string;
+type MemoryState = Partial<Memory> & {
+  newMediaFile?: File | null;
 };
 
 export default function MemoriesPage() {
   const [memories, setMemories] = useLocalStorage<Memory[]>('memories', initialMemories);
   const [isDialogOpen, setDialogOpen] = useState(false);
-  const [newMemory, setNewMemory] = useState<NewMemoryState>({ mediaUrl: '', mediaType: null, caption: '' });
+  const [currentMemory, setCurrentMemory] = useState<MemoryState | null>(null);
   const { toast } = useToast();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,7 +34,7 @@ export default function MemoriesPage() {
       const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
       
       reader.onloadend = () => {
-        setNewMemory(prev => ({ ...prev, mediaUrl: reader.result as string, mediaType }));
+        setCurrentMemory(prev => ({ ...prev, mediaUrl: reader.result as string, mediaType }));
       };
       reader.readAsDataURL(file);
     }
@@ -41,23 +42,37 @@ export default function MemoriesPage() {
 
   const handleSaveMemory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMemory.mediaUrl || !newMemory.caption || !newMemory.mediaType) {
-      toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide both a file and a caption.' });
-      return;
+    if (!currentMemory || !currentMemory.caption || (!currentMemory.id && !currentMemory.mediaUrl)) {
+        toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide a file and a caption.' });
+        return;
     }
 
-    const memory: Memory = {
-      id: Date.now(),
-      mediaUrl: newMemory.mediaUrl,
-      mediaType: newMemory.mediaType,
-      caption: newMemory.caption,
-      timestamp: new Date().toISOString(),
-    };
+    if (currentMemory.id) { // Editing existing memory
+      setMemories(prev => prev.map(mem => mem.id === currentMemory.id ? {...mem, ...currentMemory} as Memory : mem));
+      toast({ title: 'Memory Updated!', description: `The memory has been successfully updated.`});
+    } else { // Adding new memory
+        const memory: Memory = {
+          id: Date.now(),
+          mediaUrl: currentMemory.mediaUrl!,
+          mediaType: currentMemory.mediaType!,
+          caption: currentMemory.caption,
+          timestamp: currentMemory.timestamp || new Date().toISOString(),
+        };
+        setMemories(prev => [memory, ...prev]);
+        toast({ title: 'Memory Saved!', description: 'A new memory has been added to your collection.' });
+    }
 
-    setMemories(prev => [memory, ...prev]);
-    toast({ title: 'Memory Saved!', description: 'A new memory has been added to your collection.' });
     setDialogOpen(false);
-    setNewMemory({ mediaUrl: '', mediaType: null, caption: '' });
+    setCurrentMemory(null);
+  };
+  
+  const openDialog = (memory: Memory | null = null) => {
+    if (memory) {
+      setCurrentMemory({...memory});
+    } else {
+      setCurrentMemory({ caption: '', mediaUrl: '', mediaType: null, timestamp: new Date().toISOString() });
+    }
+    setDialogOpen(true);
   };
 
   const handleDelete = (id: number) => {
@@ -72,7 +87,7 @@ export default function MemoriesPage() {
           <h1 className="text-4xl font-headline text-primary">Our Memories</h1>
           <p className="text-lg text-muted-foreground mt-2">A collection of shared moments.</p>
         </div>
-        <Button onClick={() => setDialogOpen(true)}>
+        <Button onClick={() => openDialog()}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add Memory
         </Button>
       </header>
@@ -80,23 +95,52 @@ export default function MemoriesPage() {
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add a New Memory</DialogTitle>
-            <DialogDescription>Upload a photo or video and write a caption to remember the moment.</DialogDescription>
+            <DialogTitle>{currentMemory?.id ? 'Edit Memory' : 'Add a New Memory'}</DialogTitle>
+            <DialogDescription>
+                {currentMemory?.id ? 'Update the caption or date for this memory.' : 'Upload a photo or video and write a caption to remember the moment.'}
+            </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveMemory} className="space-y-4 py-4">
-            <div>
-              <Label htmlFor="media-upload">Photo or Video</Label>
-              <Input id="media-upload" type="file" accept="image/*,video/*" onChange={handleFileChange} required />
-              {newMemory.mediaUrl && (
-                <div className="mt-4 relative aspect-video w-full">
-                  {newMemory.mediaType === 'image' && <Image src={newMemory.mediaUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />}
-                  {newMemory.mediaType === 'video' && <video src={newMemory.mediaUrl} controls className="w-full h-full rounded-md" />}
+            {!currentMemory?.id && (
+                <div>
+                <Label htmlFor="media-upload">Photo or Video</Label>
+                <Input id="media-upload" type="file" accept="image/*,video/*" onChange={handleFileChange} required />
+                {currentMemory?.mediaUrl && (
+                    <div className="mt-4 relative aspect-video w-full">
+                    {currentMemory?.mediaType === 'image' && <Image src={currentMemory.mediaUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />}
+                    {currentMemory?.mediaType === 'video' && <video src={currentMemory.mediaUrl} controls className="w-full h-full rounded-md" />}
+                    </div>
+                )}
                 </div>
-              )}
-            </div>
+            )}
             <div>
               <Label htmlFor="caption">Caption</Label>
-              <Input id="caption" value={newMemory.caption} onChange={(e) => setNewMemory(prev => ({ ...prev, caption: e.target.value }))} required />
+              <Input id="caption" value={currentMemory?.caption || ''} onChange={(e) => setCurrentMemory(prev => ({ ...prev, caption: e.target.value }))} required />
+            </div>
+             <div>
+                <Label htmlFor="date">Date</Label>
+                 <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={"outline"}
+                        className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !currentMemory?.timestamp && "text-muted-foreground"
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {currentMemory?.timestamp ? format(parseISO(currentMemory.timestamp), "PPP") : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                    <Calendar
+                        mode="single"
+                        selected={currentMemory?.timestamp ? parseISO(currentMemory.timestamp) : undefined}
+                        onSelect={(date) => setCurrentMemory(prev => ({...prev, timestamp: date?.toISOString()}))}
+                        initialFocus
+                    />
+                    </PopoverContent>
+                </Popover>
             </div>
             <DialogFooter>
               <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
@@ -136,14 +180,24 @@ export default function MemoriesPage() {
                   <span>{format(parseISO(memory.timestamp), "MMMM d, yyyy")}</span>
                 </div>
               </CardFooter>
-              <Button
-                variant="destructive"
-                size="icon"
-                className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={() => handleDelete(memory.id)}
-              >
-                <Trash2 className="h-4 w-4" /><span className="sr-only">Delete</span>
-              </Button>
+              <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button
+                    variant="secondary"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => openDialog(memory)}
+                >
+                    <Edit className="h-4 w-4" /><span className="sr-only">Edit</span>
+                </Button>
+                <Button
+                    variant="destructive"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => handleDelete(memory.id)}
+                >
+                    <Trash2 className="h-4 w-4" /><span className="sr-only">Delete</span>
+                </Button>
+              </div>
             </Card>
           ))}
         </div>
