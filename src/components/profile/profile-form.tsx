@@ -108,22 +108,53 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Online Presence & Availability</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <FormField control={form.control} name="socialMediaLinks" render={({ field }) => ( <FormItem><FormLabel>Social Media</FormLabel><FormControl><Input {...field} placeholder="https://twitter.com/username" /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="availability" render={() => ( <FormItem>
-              <div className="mb-4"><FormLabel>Weekly Availability</FormLabel><FormDescription>Select the days you are generally free.</FormDescription></div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
-                {daysOfWeek.map((day) => (<FormField key={day} control={form.control} name={`availability.${day}`} render={({ field }) => (
-                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4 justify-center">
-                    <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
-                    <div className="space-y-1 leading-none"><FormLabel className="font-normal cursor-pointer">{day}</FormLabel></div>
-                  </FormItem> )}
-                /> ))}
-              </div>
-              <FormMessage />
-            </FormItem>)} />
-          </CardContent>
+            <CardHeader>
+                <CardTitle>Online Presence & Availability</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <FormField
+                    control={form.control}
+                    name="socialMediaLinks"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Social Media</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="https://twitter.com/username" />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormItem>
+                    <div className="mb-4">
+                        <FormLabel>Weekly Availability</FormLabel>
+                        <FormDescription>Select the days you are generally free.</FormDescription>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
+                        {daysOfWeek.map((day) => (
+                            <FormField
+                                key={day}
+                                control={form.control}
+                                name={`availability.${day}`}
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4 justify-center">
+                                        <FormControl>
+                                            <Checkbox
+                                                checked={field.value}
+                                                onCheckedChange={field.onChange}
+                                            />
+                                        </FormControl>
+                                        <FormLabel className="font-normal cursor-pointer">
+                                            {day}
+                                        </FormLabel>
+                                    </FormItem>
+                                )}
+                            />
+                        ))}
+                    </div>
+                    <FormMessage />
+                </FormItem>
+            </CardContent>
         </Card>
 
         <Button type="submit" size="lg">Save Changes</Button>
