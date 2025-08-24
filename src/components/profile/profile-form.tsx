@@ -19,7 +19,7 @@ const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   age: z.coerce.number().min(1, 'Age is required'),
   address: z.string().min(1, 'Address is required'),
-  contactInformation: z.string().email('Invalid email address'),
+  contactInformation: z.string().min(1, 'Contact information is required'),
   socialMediaLinks: z.string().url('Please enter a valid URL').or(z.literal('')),
   interests: z.string().min(1, 'Interests are required. Please provide a comma-separated list.'),
   aboutMe: z.string().min(1, 'About Me is required'),
@@ -87,7 +87,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
               <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
               <FormField control={form.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
             </div>
-             <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem> )} />
+             <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem><FormLabel>Email or Phone</FormLabel><FormControl><Input type="text" {...field} /></FormControl><FormMessage /></FormItem> )} />
             <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
           </CardContent>
         </Card>

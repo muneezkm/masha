@@ -11,7 +11,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AtSign, Home, Link as LinkIcon, Edit, User, CalendarCheck2 } from 'lucide-react';
+import { AtSign, Home, Link as LinkIcon, Edit, User, CalendarCheck2, Phone } from 'lucide-react';
+
+const isEmail = (contact: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
 
 export default function ProfilePage() {
   const params = useParams();
@@ -37,6 +39,7 @@ export default function ProfilePage() {
   }
 
   const isOwnProfile = user?.id === profile.id;
+  const isContactEmail = isEmail(profile.contactInformation);
 
   return (
     <div className="space-y-8">
@@ -84,7 +87,14 @@ export default function ProfilePage() {
           <Card>
             <CardHeader><CardTitle>Contact</CardTitle></CardHeader>
             <CardContent className="space-y-4 text-sm">
-              <div className="flex items-center gap-3"><AtSign className="w-5 h-5 text-primary"/><a href={`mailto:${profile.contactInformation}`} className="hover:underline">{profile.contactInformation}</a></div>
+               <div className="flex items-center gap-3">
+                {isContactEmail ? <AtSign className="w-5 h-5 text-primary"/> : <Phone className="w-5 h-5 text-primary"/>}
+                {isContactEmail ? (
+                  <a href={`mailto:${profile.contactInformation}`} className="hover:underline">{profile.contactInformation}</a>
+                ) : (
+                  <span>{profile.contactInformation}</span>
+                )}
+              </div>
               <div className="flex items-center gap-3"><Home className="w-5 h-5 text-primary"/><span>{profile.address}</span></div>
               {profile.socialMediaLinks && <div className="flex items-center gap-3"><LinkIcon className="w-5 h-5 text-primary"/><a href={profile.socialMediaLinks} target="_blank" rel="noopener noreferrer" className="hover:underline truncate">{profile.socialMediaLinks}</a></div>}
             </CardContent>
