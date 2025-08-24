@@ -11,21 +11,29 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, Trash2, CalendarIcon } from 'lucide-react';
+import { PlusCircle, Trash2, CalendarIcon, Film, Image as ImageIcon } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+
+type NewMemoryState = {
+  mediaUrl: string;
+  mediaType: 'image' | 'video' | null;
+  caption: string;
+};
 
 export default function MemoriesPage() {
   const [memories, setMemories] = useLocalStorage<Memory[]>('memories', initialMemories);
   const [isDialogOpen, setDialogOpen] = useState(false);
-  const [newMemory, setNewMemory] = useState<{ imageUrl: string; caption: string }>({ imageUrl: '', caption: '' });
+  const [newMemory, setNewMemory] = useState<NewMemoryState>({ mediaUrl: '', mediaType: null, caption: '' });
   const { toast } = useToast();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       const reader = new FileReader();
+      const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+      
       reader.onloadend = () => {
-        setNewMemory(prev => ({ ...prev, imageUrl: reader.result as string }));
+        setNewMemory(prev => ({ ...prev, mediaUrl: reader.result as string, mediaType }));
       };
       reader.readAsDataURL(file);
     }
@@ -33,14 +41,15 @@ export default function MemoriesPage() {
 
   const handleSaveMemory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMemory.imageUrl || !newMemory.caption) {
-      toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide both an image and a caption.' });
+    if (!newMemory.mediaUrl || !newMemory.caption || !newMemory.mediaType) {
+      toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide both a file and a caption.' });
       return;
     }
 
     const memory: Memory = {
       id: Date.now(),
-      imageUrl: newMemory.imageUrl,
+      mediaUrl: newMemory.mediaUrl,
+      mediaType: newMemory.mediaType,
       caption: newMemory.caption,
       timestamp: new Date().toISOString(),
     };
@@ -48,7 +57,7 @@ export default function MemoriesPage() {
     setMemories(prev => [memory, ...prev]);
     toast({ title: 'Memory Saved!', description: 'A new memory has been added to your collection.' });
     setDialogOpen(false);
-    setNewMemory({ imageUrl: '', caption: '' });
+    setNewMemory({ mediaUrl: '', mediaType: null, caption: '' });
   };
 
   const handleDelete = (id: number) => {
@@ -72,15 +81,16 @@ export default function MemoriesPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add a New Memory</DialogTitle>
-            <DialogDescription>Upload a photo and write a caption to remember the moment.</DialogDescription>
+            <DialogDescription>Upload a photo or video and write a caption to remember the moment.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveMemory} className="space-y-4 py-4">
             <div>
-              <Label htmlFor="image-upload">Photo</Label>
-              <Input id="image-upload" type="file" accept="image/*" onChange={handleFileChange} required />
-              {newMemory.imageUrl && (
+              <Label htmlFor="media-upload">Photo or Video</Label>
+              <Input id="media-upload" type="file" accept="image/*,video/*" onChange={handleFileChange} required />
+              {newMemory.mediaUrl && (
                 <div className="mt-4 relative aspect-video w-full">
-                  <Image src={newMemory.imageUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
+                  {newMemory.mediaType === 'image' && <Image src={newMemory.mediaUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />}
+                  {newMemory.mediaType === 'video' && <video src={newMemory.mediaUrl} controls className="w-full h-full rounded-md" />}
                 </div>
               )}
             </div>
@@ -107,13 +117,20 @@ export default function MemoriesPage() {
           {memories.map((memory) => (
             <Card key={memory.id} className="group relative overflow-hidden">
               <CardContent className="p-0">
-                <div className="aspect-w-16 aspect-h-9">
-                  <Image src={memory.imageUrl} alt={memory.caption} width={400} height={300} className="object-cover w-full h-full" />
+                <div className="aspect-video relative">
+                  {memory.mediaType === 'image' ? (
+                    <Image src={memory.mediaUrl} alt={memory.caption} layout="fill" objectFit="cover" className="w-full h-full" />
+                  ) : (
+                    <video src={memory.mediaUrl} controls className="w-full h-full object-cover" />
+                  )}
                 </div>
               </CardContent>
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <CardFooter className="absolute bottom-0 left-0 right-0 p-4 flex flex-col items-start text-white">
-                <p className="font-semibold">{memory.caption}</p>
+                 <div className="flex items-center gap-2 text-white/90">
+                  {memory.mediaType === 'image' ? <ImageIcon className="h-4 w-4" /> : <Film className="h-4 w-4" />}
+                  <p className="font-semibold">{memory.caption}</p>
+                 </div>
                 <div className="flex items-center text-xs text-white/80 mt-1">
                   <CalendarIcon className="mr-1.5 h-3 w-3" />
                   <span>{format(parseISO(memory.timestamp), "MMMM d, yyyy")}</span>

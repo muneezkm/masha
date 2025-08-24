@@ -32,7 +32,8 @@ export interface Confession {
 
 export interface Memory {
   id: number;
-  imageUrl: string;
+  mediaUrl: string;
+  mediaType: 'image' | 'video';
   caption: string;
   timestamp: string;
 }
