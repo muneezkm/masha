@@ -15,7 +15,7 @@ export default function Home() {
         <MashaLogo className="w-48 h-48 mx-auto text-foreground" />
       </header>
 
-      <div className="my-12">
+      <div className="my-12 text-center">
         <h2 className="text-3xl font-headline text-foreground mb-6">EIGHT MINDS . ONE VISION</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {profiles.map((profile) => (
