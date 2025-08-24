@@ -10,11 +10,13 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Profile } from '@/lib/types';
 import { generateAboutMe } from '@/ai/flows/profile-generator';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Wand2, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar } from '../ui/avatar';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import ReactCrop, { type Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
@@ -42,10 +44,54 @@ interface ProfileFormProps {
   onSave: (data: Profile) => void;
 }
 
+// Function to get cropped image data
+function getCroppedImg(image: HTMLImageElement, crop: PixelCrop, fileName: string): Promise<string> {
+  const canvas = document.createElement('canvas');
+  const scaleX = image.naturalWidth / image.width;
+  const scaleY = image.naturalHeight / image.height;
+  canvas.width = crop.width;
+  canvas.height = crop.height;
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) {
+    return Promise.reject(new Error('Failed to get canvas context.'));
+  }
+
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = crop.width * pixelRatio;
+  canvas.height = crop.height * pixelRatio;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+
+  ctx.drawImage(
+    image,
+    crop.x * scaleX,
+    crop.y * scaleY,
+    crop.width * scaleX,
+    crop.height * scaleY,
+    0,
+    0,
+    crop.width,
+    crop.height
+  );
+
+  return new Promise((resolve) => {
+    resolve(canvas.toDataURL('image/jpeg'));
+  });
+}
+
+
 export function ProfileForm({ profile, onSave }: ProfileFormProps) {
   const { toast } = useToast();
   const [isGenerating, setGenerating] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string>(profile.avatar);
+
+  // Cropping state
+  const [imgSrc, setImgSrc] = useState('');
+  const [crop, setCrop] = useState<Crop>();
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  const [isCropDialogOpen, setCropDialogOpen] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -84,24 +130,82 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
     }
   };
 
-  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
+  const onSelectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setCrop(undefined); // Makes crop preview update between images.
       const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        form.setValue('avatar', base64String);
-        setAvatarPreview(base64String);
-      };
-      reader.readAsDataURL(file);
+      reader.addEventListener('load', () => setImgSrc(reader.result?.toString() || ''));
+      reader.readAsDataURL(e.target.files[0]);
+      setCropDialogOpen(true);
     }
   };
+
+  function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+    imgRef.current = e.currentTarget;
+    const { width, height } = e.currentTarget;
+    const crop = centerCrop(
+      makeAspectCrop(
+        {
+          unit: '%',
+          width: 90,
+        },
+        1,
+        width,
+        height
+      ),
+      width,
+      height
+    );
+    setCrop(crop);
+  }
+
+  const handleCropSave = async () => {
+    if (completedCrop && imgRef.current) {
+        const croppedImageUrl = await getCroppedImg(imgRef.current, completedCrop, 'newAvatar.jpeg');
+        setAvatarPreview(croppedImageUrl);
+        form.setValue('avatar', croppedImageUrl);
+        setCropDialogOpen(false);
+    }
+  }
 
   const onSubmit = (data: ProfileFormValues) => {
     onSave({ ...profile, ...data });
   };
 
   return (
+    <>
+    <Dialog open={isCropDialogOpen} onOpenChange={setCropDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Crop your new photo</DialogTitle>
+          </DialogHeader>
+          <div className="flex justify-center items-center">
+            {imgSrc && (
+              <ReactCrop
+                crop={crop}
+                onChange={(_, percentCrop) => setCrop(percentCrop)}
+                onComplete={(c) => setCompletedCrop(c)}
+                aspect={1}
+                circularCrop
+              >
+                <img
+                    ref={imgRef}
+                    alt="Crop me"
+                    src={imgSrc}
+                    onLoad={onImageLoad}
+                    style={{ maxHeight: '70vh' }}
+                />
+              </ReactCrop>
+            )}
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button onClick={handleCropSave}>Save Crop</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
@@ -112,10 +216,10 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
                     <Avatar className="h-24 w-24 border-2 border-primary/20">
                       <img src={avatarPreview} alt="Avatar Preview" className="aspect-square h-full w-full rounded-full object-cover"/>
                     </Avatar>
-                    <FormField
+                     <FormField
                       control={form.control}
                       name="avatar"
-                      render={({ field }) => (
+                      render={() => (
                         <FormItem>
                           <FormControl>
                             <Input
@@ -123,7 +227,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
                               accept="image/*"
                               className="hidden"
                               id="avatar-upload"
-                              onChange={handleAvatarChange}
+                              onChange={onSelectFile}
                             />
                           </FormControl>
                           <FormLabel htmlFor="avatar-upload" className="cursor-pointer text-sm text-primary hover:underline">
@@ -212,5 +316,6 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
         <Button type="submit" size="lg">Save Changes</Button>
       </form>
     </Form>
+    </>
   );
 }
