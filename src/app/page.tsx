@@ -12,9 +12,7 @@ export default function Home() {
   return (
     <div>
       <header className="mb-12 text-center">
-        <MashaLogo className="w-48 h-48 mx-auto" />
-        <h1 className="text-5xl font-headline text-primary mt-4">MASHA</h1>
-        <p className="text-2xl font-headline text-muted-foreground mt-2 tracking-widest">EIGHT MINDS • ONE VISION</p>
+        <MashaLogo className="w-48 h-48 mx-auto text-foreground" />
       </header>
 
       <div className="my-12">
