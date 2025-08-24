@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { Wand2, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar } from '../ui/avatar';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
@@ -25,6 +26,7 @@ const profileFormSchema = z.object({
   socialMediaLinks: z.string().url('Please enter a valid URL').or(z.literal('')),
   interests: z.string().min(1, 'Interests are required. Please provide a comma-separated list.'),
   aboutMe: z.string().min(1, 'About Me is required'),
+  avatar: z.string().optional(),
   availability: z.object(
     daysOfWeek.reduce((acc, day) => {
       acc[day] = z.boolean().default(false);
@@ -43,6 +45,7 @@ interface ProfileFormProps {
 export function ProfileForm({ profile, onSave }: ProfileFormProps) {
   const { toast } = useToast();
   const [isGenerating, setGenerating] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string>(profile.avatar);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -81,6 +84,19 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
     }
   };
 
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        form.setValue('avatar', base64String);
+        setAvatarPreview(base64String);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const onSubmit = (data: ProfileFormValues) => {
     onSave({ ...profile, ...data });
   };
@@ -90,11 +106,41 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
           <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem><FormLabel>Email or Phone</FormLabel><FormControl><Input type="text" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+          <CardContent className="space-y-4">
+            <div className="flex items-start gap-6">
+                <div className="flex flex-col items-center gap-2">
+                    <Avatar className="h-24 w-24 border-2 border-primary/20">
+                      <img src={avatarPreview} alt="Avatar Preview" className="aspect-square h-full w-full rounded-full object-cover"/>
+                    </Avatar>
+                    <FormField
+                      control={form.control}
+                      name="avatar"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              id="avatar-upload"
+                              onChange={handleAvatarChange}
+                            />
+                          </FormControl>
+                          <FormLabel htmlFor="avatar-upload" className="cursor-pointer text-sm text-primary hover:underline">
+                            Change Photo
+                          </FormLabel>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow">
+                    <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem className="md:col-span-2"><FormLabel>Email or Phone</FormLabel><FormControl><Input type="text" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="address" render={({ field }) => ( <FormItem className="md:col-span-2"><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                </div>
+            </div>
           </CardContent>
         </Card>
 
