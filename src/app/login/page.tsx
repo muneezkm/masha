@@ -5,7 +5,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Profile } from '@/lib/types';
 import { initialProfiles } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { MashaLogo } from '@/components/logo';
 import { useRouter } from 'next/navigation';
@@ -53,7 +53,8 @@ export default function LoginPage() {
                 onClick={() => login(profile.id)}
               >
                 <Avatar className="h-20 w-20 border-2 border-muted group-hover:border-primary transition-colors">
-                  <AvatarImage src={profile.avatar} alt={profile.name} data-ai-hint="profile picture"/>
+                   {/* Using img tag directly to bypass Next.js image optimization issues with Google Drive */}
+                  <img src={profile.avatar} alt={profile.name} className="aspect-square h-full w-full rounded-full object-cover" />
                   <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <span className="font-headline text-lg">{profile.name}</span>

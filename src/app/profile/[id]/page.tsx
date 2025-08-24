@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Profile } from '@/lib/types';
@@ -48,7 +47,8 @@ export default function ProfilePage() {
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-end sm:gap-6 -mt-16 sm:-mt-24">
             <div className="relative h-32 w-32 sm:h-40 sm:w-40 rounded-full border-4 border-background bg-background shrink-0">
-              <Image src={profile.avatar} alt={profile.name} layout="fill" objectFit="cover" className="rounded-full" data-ai-hint="profile avatar"/>
+               {/* Using img tag directly to bypass Next.js image optimization issues with Google Drive */}
+              <img src={profile.avatar} alt={profile.name} className="rounded-full w-full h-full object-cover" />
             </div>
             <div className="mt-4 sm:mt-0 sm:pb-4 flex-grow">
               <h1 className="text-4xl font-headline text-primary">{profile.name}</h1>

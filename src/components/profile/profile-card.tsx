@@ -27,7 +27,8 @@ export function ProfileCard({ profile }: ProfileCardProps) {
       <Card className="hover:shadow-accent/20 hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
         <CardHeader className="flex-row items-center gap-4 p-4">
           <Avatar className="h-16 w-16 border-2 border-transparent group-hover:border-accent transition-colors">
-            <AvatarImage src={profile.avatar} alt={profile.name} data-ai-hint="profile photo" />
+            {/* Using img tag directly to bypass Next.js image optimization issues with Google Drive */}
+            <img src={profile.avatar} alt={profile.name} className="aspect-square h-full w-full rounded-full object-cover" />
             <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
           </Avatar>
           <div>
