@@ -15,6 +15,8 @@ import { Wand2, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+
 const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   age: z.coerce.number().min(1, 'Age is required'),
@@ -23,7 +25,12 @@ const profileFormSchema = z.object({
   socialMediaLinks: z.string().url('Please enter a valid URL').or(z.literal('')),
   interests: z.string().min(1, 'Interests are required. Please provide a comma-separated list.'),
   aboutMe: z.string().min(1, 'About Me is required'),
-  availability: z.record(z.boolean()).optional().default({}),
+  availability: z.object(
+    daysOfWeek.reduce((acc, day) => {
+      acc[day] = z.boolean().default(false);
+      return acc;
+    }, {} as Record<typeof daysOfWeek[number], z.ZodBoolean>)
+  ).optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -33,8 +40,6 @@ interface ProfileFormProps {
   onSave: (data: Profile) => void;
 }
 
-const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
 export function ProfileForm({ profile, onSave }: ProfileFormProps) {
   const { toast } = useToast();
   const [isGenerating, setGenerating] = useState(false);
@@ -43,7 +48,10 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
       ...profile,
-      availability: profile.availability || daysOfWeek.reduce((acc, day) => ({ ...acc, [day]: false }), {})
+      availability: {
+        ...daysOfWeek.reduce((acc, day) => ({ ...acc, [day]: false }), {}),
+        ...(profile.availability || {}),
+      },
     },
   });
   
@@ -82,12 +90,10 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
           <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
-              <FormField control={form.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
-            </div>
-             <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem><FormLabel>Email or Phone</FormLabel><FormControl><Input type="text" {...field} /></FormControl><FormMessage /></FormItem> )} />
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+            <FormField control={form.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+            <FormField control={form.control} name="contactInformation" render={({ field }) => ( <FormItem><FormLabel>Email or Phone</FormLabel><FormControl><Input type="text" {...field} /></FormControl><FormMessage /></FormItem> )} />
             <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
           </CardContent>
         </Card>
@@ -106,7 +112,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
             />
           </CardContent>
         </Card>
-
+        
         <Card>
             <CardHeader>
                 <CardTitle>Online Presence & Availability</CardTitle>
