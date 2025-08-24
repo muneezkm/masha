@@ -16,7 +16,7 @@ export default function Home() {
       </header>
 
       <div className="my-12">
-        <h2 className="text-3xl font-headline text-primary mb-6">The Crew</h2>
+        <h2 className="text-3xl font-headline text-foreground mb-6">EIGHT MINDS . ONE VISION</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {profiles.map((profile) => (
             <ProfileCard key={profile.id} profile={profile} />
