@@ -202,7 +202,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
             <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
             </DialogClose>
-            <Button onClick={handleCropSave}>Save Crop</Button>
+            <Button onClick={handleCropSave}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
