@@ -11,7 +11,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/muniz_munzz?igsh=MXBkYW5iM2NsNjdqeg==',
     interests: 'Coding, Football, Web Development',
     aboutMe: 'Tech enthusiast who loves coding and football, always up for building something new.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1FDg9GuPO2FT7OxYgk1rOOXkeueEfgHyz',
     availability: {},
   },
   {
@@ -23,7 +23,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/hasanzeha.n?igsh=MThiZjg5NmZqcnMw',
     interests: 'Cricket, Accounting, Volleyball',
     aboutMe: 'Sports lover with a knack for numbers and volleyball smashes.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1F2sobTLt5rMuuaX5x-a-pcTiclKORTyy',
     availability: {},
   },
   {
@@ -35,7 +35,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/mohammad_suhail?igsh=dW90a3kzazdjZTM0',
     interests: 'Coding, Business, Cricket',
     aboutMe: 'Business-minded coder who never misses a cricket match.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1Ezv-kcJL0yCAJbBLltauFN0P36qu76Ti',
     availability: {},
   },
   {
@@ -47,7 +47,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/mohammed_huzair_khan?igsh=c25xbWl5ZGV0eG1z',
     interests: 'Freefire, Travel, Foodie',
     aboutMe: 'Gamer and travel addict, always searching for the best food spots.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1EyGAErFQZlzcBMk4NYwHWnd5Qjt-zMUo',
     availability: {},
   },
   {
@@ -59,7 +59,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/saqlian_pathaan_1?igsh=MWQ2cGs5Y3pzNWNzeg==',
     interests: 'Travel, Business, Cars',
     aboutMe: 'Future entrepreneur who loves fast cars and travel adventures.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1ExlIgAJO_B30fDDYSGe3sFjT4r9QPVZD',
     availability: {},
   },
   {
@@ -71,7 +71,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/afnaan_zayn?igsh=MWVlbzl2OGxjdjNyZw==',
     interests: 'Cricket, Accounting, Modeling',
     aboutMe: 'Aspiring model with a passion for cricket and finance.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1ExlIgAJO_B30fDDYSGe3sFjT4r9QPVZD',
     availability: {},
   },
   {
@@ -83,7 +83,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/huzzaiff._/',
     interests: 'Travel, Business, Explore',
     aboutMe: 'Explorer at heart, always planning the next adventure.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1Ev2n-fRydCngSf6a25724sbkCfrpAwkm',
     availability: {},
   },
   {
@@ -95,7 +95,7 @@ export const initialProfiles: Profile[] = [
     socialMediaLinks: 'https://www.instagram.com/team.blacksoul_?igsh=MWZkYTFmOXdnNmFhdQ==',
     interests: 'Cricket, Modeling, Business',
     aboutMe: 'Sportsman and entrepreneur with big dreams.',
-    avatar: 'https://placehold.co/400x400.png',
+    avatar: 'https://drive.google.com/uc?export=download&id=1EuPxN626f0mI2YYth04T1c_iIXaGSmgF',
     availability: {},
   },
 ];
