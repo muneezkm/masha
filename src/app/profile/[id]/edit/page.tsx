@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -38,12 +39,17 @@ export default function EditProfilePage() {
     }
   }, [params.id, profiles, user, router, toast]);
 
-  const handleSave = (updatedProfileData: Profile) => {
+  const handleSave = (updatedProfileData: Partial<Profile>) => {
     setProfiles(prevProfiles =>
-      prevProfiles.map(p => (p.id === updatedProfileData.id ? updatedProfileData : p))
+      prevProfiles.map(p => (p.id === updatedProfileData.id ? { ...p, ...updatedProfileData } : p))
     );
     toast({ title: 'Profile Updated', description: 'Your changes have been saved.' });
-    router.push(`/profile/${updatedProfileData.id}`);
+    if(updatedProfileData.password) {
+        // If password was changed, redirect to login to be safe
+        router.push(`/login`);
+    } else {
+        router.push(`/profile/${profile!.id}`);
+    }
   };
 
   if (loading || !profile) {

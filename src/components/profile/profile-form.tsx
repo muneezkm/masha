@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,10 +12,11 @@ import type { Profile } from '@/lib/types';
 import { generateAboutMe } from '@/ai/flows/profile-generator';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { Wand2, Loader2 } from 'lucide-react';
+import { Wand2, Loader2, KeyRound } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar } from '../ui/avatar';
+import { useAuth } from '@/hooks/use-auth';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
@@ -33,17 +35,36 @@ const profileFormSchema = z.object({
       return acc;
     }, {} as Record<typeof daysOfWeek[number], z.ZodBoolean>)
   ).optional(),
+  currentPassword: z.string().optional(),
+  newPassword: z.string().optional(),
+  confirmPassword: z.string().optional(),
+})
+.refine(data => {
+    // If one password field is filled, all must be filled
+    if (data.newPassword || data.currentPassword || data.confirmPassword) {
+        return !!data.newPassword && !!data.currentPassword && !!data.confirmPassword;
+    }
+    return true;
+}, {
+    message: "Please fill out all password fields.",
+    path: ["currentPassword"], 
+})
+.refine(data => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match.",
+    path: ["confirmPassword"],
 });
+
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 interface ProfileFormProps {
   profile: Profile;
-  onSave: (data: Profile) => void;
+  onSave: (data: Partial<Profile>) => void;
 }
 
 export function ProfileForm({ profile, onSave }: ProfileFormProps) {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [isGenerating, setGenerating] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string>(profile.avatar);
 
@@ -55,6 +76,9 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
         ...daysOfWeek.reduce((acc, day) => ({ ...acc, [day]: false }), {}),
         ...(profile.availability || {}),
       },
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
     },
   });
   
@@ -97,7 +121,18 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
   };
 
   const onSubmit = (data: ProfileFormValues) => {
-    onSave({ ...profile, ...data });
+    const { currentPassword, newPassword, ...profileData } = data;
+    const updatedData: Partial<Profile> = { ...profile, ...profileData };
+
+    if (newPassword && currentPassword) {
+      if(user?.password !== currentPassword) {
+        form.setError("currentPassword", { type: "manual", message: "Current password is not correct." });
+        return;
+      }
+      updatedData.password = newPassword;
+    }
+
+    onSave(updatedData);
   };
 
   return (
@@ -162,7 +197,7 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
             <CardHeader>
                 <CardTitle>Online Presence & Availability</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
                 <FormField
                     control={form.control}
                     name="socialMediaLinks"
@@ -205,6 +240,18 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
                     </div>
                     <FormMessage />
                 </FormItem>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Change Password</CardTitle>
+                <CardDescription>To change your password, fill out all three fields below. Otherwise, leave them blank.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField control={form.control} name="currentPassword" render={({ field }) => ( <FormItem><FormLabel>Current Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="newPassword" render={({ field }) => ( <FormItem><FormLabel>New Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm New Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem> )} />
             </CardContent>
         </Card>
 
