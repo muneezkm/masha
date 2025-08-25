@@ -44,13 +44,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const profiles: Profile[] = JSON.parse(localStorage.getItem('profiles') || '[]');
       const userToLogin = profiles.find(p => p.id === userId);
       
-      if (userToLogin && userToLogin.password === password) {
+      // If a password is required for the profile, it must be provided and must match.
+      if (userToLogin && userToLogin.password) {
+        if (userToLogin.password === password) {
+            localStorage.setItem('masha-user-id', String(userId));
+            setUser(userToLogin);
+            router.push('/');
+            return true;
+        }
+        return false; // Password incorrect
+      }
+
+      // Legacy support for profiles without a password (should not be hit with new logic)
+      if (userToLogin && !userToLogin.password) {
         localStorage.setItem('masha-user-id', String(userId));
         setUser(userToLogin);
         router.push('/');
         return true;
       }
-      return false;
+      
+      return false; // User not found
     } catch (error) {
       console.error("Login error:", error);
       return false;

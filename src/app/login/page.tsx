@@ -36,13 +36,8 @@ export default function LoginPage() {
   }, [user, loading, router]);
 
   const handleProfileClick = (profile: Profile) => {
-    if (profile.password) {
-      setSelectedProfile(profile);
-      setPasswordDialogOpen(true);
-    } else {
-      // Fallback for profiles without passwords (legacy)
-      login(profile.id);
-    }
+    setSelectedProfile(profile);
+    setPasswordDialogOpen(true);
   };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
