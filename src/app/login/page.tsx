@@ -9,19 +9,65 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { MashaLogo } from '@/components/logo';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const { login, user, loading } = useAuth();
   const [profiles] = useLocalStorage<Profile[]>('profiles', initialProfiles);
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
+  const [isPasswordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
 
   useEffect(() => {
     if (!loading && user) {
       router.push('/');
     }
   }, [user, loading, router]);
+
+  const handleProfileClick = (profile: Profile) => {
+    if (profile.password) {
+      setSelectedProfile(profile);
+      setPasswordDialogOpen(true);
+    } else {
+      // Fallback for profiles without passwords (legacy)
+      login(profile.id);
+    }
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProfile) return;
+    setIsLoggingIn(true);
+    const success = await login(selectedProfile.id, password);
+    if (!success) {
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'The password you entered is incorrect.',
+      });
+    } else {
+      setPasswordDialogOpen(false);
+    }
+    setIsLoggingIn(false);
+    setPassword('');
+  };
+  
+  const closeDialog = () => {
+    setPasswordDialogOpen(false);
+    setPassword('');
+    setSelectedProfile(null);
+  }
 
   if (loading || user) {
     return (
@@ -50,7 +96,7 @@ export default function LoginPage() {
               <button
                 key={profile.id}
                 className="flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-accent/20 transition-colors group"
-                onClick={() => login(profile.id)}
+                onClick={() => handleProfileClick(profile)}
               >
                 <Avatar className="h-20 w-20 border-2 border-muted group-hover:border-primary transition-colors">
                    {/* Using img tag directly to bypass Next.js image optimization issues with Google Drive */}
@@ -63,6 +109,34 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={isPasswordDialogOpen} onOpenChange={closeDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enter Password for {selectedProfile?.name}</DialogTitle>
+            <DialogDescription>Please enter your password to continue.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handlePasswordSubmit}>
+            <div className="py-4">
+              <Label htmlFor="password">Password</Label>
+              <Input 
+                id="password" 
+                type="password" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required 
+              />
+            </div>
+            <DialogFooter>
+                <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                <Button type="submit" disabled={isLoggingIn}>
+                  {isLoggingIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Log In
+                </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

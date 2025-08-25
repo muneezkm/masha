@@ -13,6 +13,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Tech enthusiast who loves coding and football, always up for building something new.',
     avatar: 'https://drive.google.com/uc?export=download&id=1FDg9GuPO2FT7OxYgk1rOOXkeueEfgHyz',
     availability: {},
+    password: 'password1',
   },
   {
     id: 2,
@@ -25,6 +26,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Sports lover with a knack for numbers and volleyball smashes.',
     avatar: 'https://drive.google.com/uc?export=download&id=1F2sobTLt5rMuuaX5x-a-pcTiclKORTyy',
     availability: {},
+    password: 'password2',
   },
   {
     id: 3,
@@ -37,6 +39,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Business-minded coder who never misses a cricket match.',
     avatar: 'https://drive.google.com/uc?export=download&id=1Ezv-kcJL0yCAJbBLltauFN0P36qu76Ti',
     availability: {},
+    password: 'password3',
   },
   {
     id: 4,
@@ -49,6 +52,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Gamer and travel addict, always searching for the best food spots.',
     avatar: 'https://drive.google.com/uc?export=download&id=1EyGAErFQZlzcBMk4NYwHWnd5Qjt-zMUo',
     availability: {},
+    password: 'password4',
   },
   {
     id: 5,
@@ -61,6 +65,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Future entrepreneur who loves fast cars and travel adventures.',
     avatar: 'https://drive.google.com/uc?export=download&id=1ExlIgAJO_B30fDDYSGe3sFjT4r9QPVZD',
     availability: {},
+    password: 'password5',
   },
   {
     id: 6,
@@ -73,6 +78,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Aspiring model with a passion for cricket and finance.',
     avatar: 'https://drive.google.com/uc?export=download&id=1ExlIgAJO_B30fDDYSGe3sFjT4r9QPVZD',
     availability: {},
+    password: 'password6',
   },
   {
     id: 7,
@@ -85,6 +91,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Explorer at heart, always planning the next adventure.',
     avatar: 'https://drive.google.com/uc?export=download&id=1Ev2n-fRydCngSf6a25724sbkCfrpAwkm',
     availability: {},
+    password: 'password7',
   },
   {
     id: 8,
@@ -97,6 +104,7 @@ export const initialProfiles: Profile[] = [
     aboutMe: 'Sportsman and entrepreneur with big dreams.',
     avatar: 'https://drive.google.com/uc?export=download&id=1EuPxN626f0mI2YYth04T1c_iIXaGSmgF',
     availability: {},
+    password: 'password8',
   },
 ];
 

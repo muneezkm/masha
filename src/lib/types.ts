@@ -9,6 +9,7 @@ export interface Profile {
   aboutMe: string;
   avatar: string;
   availability: { [day: string]: boolean };
+  password?: string;
 }
 
 export interface BucketListItem {

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
   user: Profile | null;
-  login: (userId: number) => void;
+  login: (userId: number, password?: string) => Promise<boolean>;
   logout: () => void;
   loading: boolean;
 }
@@ -39,17 +39,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = useCallback((userId: number) => {
+  const login = useCallback(async (userId: number, password?: string): Promise<boolean> => {
     try {
       const profiles: Profile[] = JSON.parse(localStorage.getItem('profiles') || '[]');
       const userToLogin = profiles.find(p => p.id === userId);
-      if (userToLogin) {
+      
+      if (userToLogin && userToLogin.password === password) {
         localStorage.setItem('masha-user-id', String(userId));
         setUser(userToLogin);
         router.push('/');
+        return true;
       }
+      return false;
     } catch (error) {
       console.error("Login error:", error);
+      return false;
     }
   }, [router]);
 
